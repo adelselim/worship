@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d0f">
+<title>Worship Session Planner</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22Worship%20Planner%22,%22short_name%22:%22Worship%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230d0d0f%22,%22theme_color%22:%22%230d0d0f%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Crect%20fill=%27%230d0d0f%27%20width=%27100%27%20height=%27100%27%20rx=%2720%27/%3E%3Ctext%20x=%2750%25%27%20y=%2756%25%27%20text-anchor=%27middle%27%20dominant-baseline=%27middle%27%20font-size=%2750%27%3E🎸%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🎸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0d0f;--bg2:#141417;--card:#1a1a1f;--card2:#212128;
+  --bar:#111114;--bdr:rgba(255,255,255,.08);--bdr2:rgba(255,255,255,.04);
+  --chord:#55d4a0;--chord-bg:rgba(85,212,160,.08);--chord-bdr:rgba(85,212,160,.25);
+  --lyric:#ede9e0;--muted:rgba(255,255,255,.38);--muted2:rgba(255,255,255,.2);
+  --gold:#d4a24c;--gold-bg:rgba(212,162,76,.1);--gold-bdr:rgba(212,162,76,.28);
+  --blue:#5b9bd5;--blue-bg:rgba(91,155,213,.1);--blue-bdr:rgba(91,155,213,.28);
+  --purple:#a67bd4;--purple-bg:rgba(166,123,212,.1);--purple-bdr:rgba(166,123,212,.28);
+  --red:#d45b5b;--red-bg:rgba(212,91,91,.1);
+  --dw:#1a3a5c;--dl:#1d6a9a;--dm:#c49430;--dh:#d47a1a;--dp:#e84a1a;
+  --radius:10px;--radius2:14px;
+}
+html,body{height:100%;background:var(--bg);color:var(--lyric);font-family:'DM Sans',sans-serif;overflow:hidden;font-size:14px;line-height:1.5}
+::selection{background:rgba(85,212,160,.25);color:#fff}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+
+/* ═══ LAYOUT ═══ */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* TOPBAR */
+.topbar{height:54px;background:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0;border-bottom:1px solid var(--bdr);z-index:20}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-size:20px;filter:drop-shadow(0 0 8px rgba(85,212,160,.4))}
+.topbar-title{font-size:15px;font-weight:700;letter-spacing:-.3px;background:linear-gradient(135deg,var(--chord),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar-sub{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.topbar-nav{display:flex;gap:4px}
+.nav-btn{padding:7px 16px;border-radius:8px;border:1px solid var(--bdr);background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{border-color:rgba(255,255,255,.15);color:var(--lyric)}
+.nav-btn.active{border-color:var(--chord-bdr);background:var(--chord-bg);color:var(--chord)}
+
+/* SCREENS */
+.screen{flex:1;overflow:hidden;display:none;flex-direction:column}
+.screen.active{display:flex}
+
+/* ═══ IMPORT SCREEN ═══ */
+.import-screen{padding:30px;overflow-y:auto}
+.import-hero{max-width:650px;margin:0 auto;text-align:center}
+.import-icon{font-size:56px;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(85,212,160,.3))}
+.import-h{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+.import-p{color:var(--muted);font-size:13px;margin-bottom:28px;line-height:1.6}
+.import-box{background:var(--card);border:1px dashed var(--bdr);border-radius:var(--radius2);padding:20px;text-align:left;margin-bottom:16px}
+.import-label{font-size:10px;color:var(--chord);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:8px}
+.import-input{width:100%;background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;color:var(--lyric);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.import-input:focus{border-color:var(--chord-bdr)}
+.import-textarea{width:100%;height:150px;background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;color:var(--lyric);font-size:11px;font-family:'JetBrains Mono',monospace;outline:none;resize:vertical;transition:border-color .2s}
+.import-textarea:focus{border-color:var(--chord-bdr)}
+.import-or{color:var(--muted2);font-size:11px;text-align:center;margin:14px 0;letter-spacing:1px}
+.import-actions{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.btn-primary{padding:10px 24px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--chord),#3ab882);color:#0a1f16;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;box-shadow:0 2px 12px rgba(85,212,160,.2)}
+.btn-primary:hover{box-shadow:0 4px 20px rgba(85,212,160,.35);transform:translateY(-1px)}
+.btn-secondary{padding:10px 24px;border-radius:8px;border:1px solid var(--bdr);background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-secondary:hover{border-color:rgba(255,255,255,.15);color:var(--lyric)}
+.import-status{margin-top:16px;padding:12px 16px;border-radius:8px;font-size:12px;display:none}
+.import-status.success{display:block;background:var(--chord-bg);border:1px solid var(--chord-bdr);color:var(--chord)}
+.import-status.error{display:block;background:var(--red-bg);border:1px solid rgba(212,91,91,.28);color:var(--red)}
+.import-help{margin-top:28px;padding:20px;background:var(--card);border-radius:var(--radius2);border:1px solid var(--bdr)}
+.import-help h3{font-size:13px;color:var(--gold);margin-bottom:10px}
+.import-help ol{padding-left:20px;color:var(--muted);font-size:12px;line-height:2}
+.import-help code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--lyric)}
+
+/* ═══ LIBRARY SCREEN ═══ */
+.lib-toolbar{padding:12px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bdr2);flex-shrink:0}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;padding:8px 12px 8px 32px;border-radius:8px;border:1px solid var(--bdr);background:var(--card);color:var(--lyric);font-size:13px;outline:none;font-family:'DM Sans',sans-serif}
+.search-box input:focus{border-color:var(--chord-bdr)}
+.search-box::before{content:'⌕';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.lib-count{font-size:11px;color:var(--muted);margin-left:auto}
+.lib-scroll{flex:1;overflow-y:auto;padding:12px 18px}
+.song-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.song-card:hover{border-color:rgba(85,212,160,.2);background:var(--card2)}
+.song-card.in-set{border-left:3px solid var(--chord)}
+.song-num{width:28px;height:28px;border-radius:50%;background:var(--chord-bg);border:1px solid var(--chord-bdr);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--chord);font-weight:700;flex-shrink:0}
+.song-meta{flex:1;min-width:0;text-align:right}
+.song-name{font-family:'Amiri',serif;font-size:18px;color:var(--lyric);direction:rtl;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-name.ltr{direction:ltr;text-align:left;font-family:'DM Sans',sans-serif;font-size:16px}
+.song-sub{font-family:'Amiri',serif;font-size:12px;color:var(--muted);direction:rtl;margin-top:2px}
+.song-tags{display:flex;gap:5px;margin-top:5px;justify-content:flex-end;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 9px;border-radius:20px;font-weight:600;letter-spacing:.2px}
+.tg{background:var(--chord-bg);border:1px solid var(--chord-bdr);color:var(--chord)}
+.ty{background:var(--gold-bg);border:1px solid var(--gold-bdr);color:var(--gold)}
+.tb{background:var(--blue-bg);border:1px solid var(--blue-bdr);color:var(--blue)}
+.tp{background:var(--purple-bg);border:1px solid var(--purple-bdr);color:var(--purple)}
+.tgr{background:rgba(255,255,255,.04);border:1px solid var(--bdr);color:var(--muted)}
+
+/* ═══ SONG VIEWER ═══ */
+.viewer-header{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:14px 18px;flex-shrink:0}
+.viewer-row{display:flex;align-items:flex-start;gap:12px}
+.back-btn{background:none;border:none;color:var(--chord);font-size:28px;cursor:pointer;padding:0 4px;flex-shrink:0;margin-top:2px;transition:transform .15s}
+.back-btn:hover{transform:translateX(-2px)}
+.viewer-meta{flex:1}
+.viewer-title{font-family:'Amiri',serif;font-size:24px;color:var(--lyric);direction:rtl;text-align:right;font-weight:700;line-height:1.3}
+.viewer-title.ltr{direction:ltr;text-align:left;font-family:'DM Sans',sans-serif;font-size:22px}
+.viewer-sub{font-family:'Amiri',serif;font-size:12px;color:var(--muted);direction:rtl;text-align:right;margin-top:3px}
+.viewer-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.viewer-actions{display:flex;gap:7px;margin-top:8px}
+.btn-sm{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--bdr);background:rgba(255,255,255,.04);color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+.btn-sm:hover{border-color:rgba(255,255,255,.15);color:var(--lyric)}
+.btn-sm.green{border-color:var(--chord-bdr);background:var(--chord-bg);color:var(--chord)}
+.btn-sm.gold{border-color:var(--gold-bdr);background:var(--gold-bg);color:var(--gold)}
+
+/* SONG BODY */
+.song-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 20px}
+.sec-block{margin-bottom:32px}
+.sec-label-wrap{display:flex;justify-content:flex-end;margin-bottom:14px}
+.sec-label{background:var(--card2);border:1px solid var(--bdr);border-radius:8px;padding:5px 16px;font-size:14px;font-weight:700;color:var(--gold);font-family:'Amiri',serif}
+.line-pair{margin-bottom:14px;text-align:center}
+.line-inner{display:inline-block;position:relative;text-align:center;min-width:30%}
+.chord-row{position:relative;width:100%;height:22px}
+.chord-abs{position:absolute;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--chord);white-space:nowrap}
+.lyric-row{font-family:'Amiri',serif;font-size:22px;color:var(--lyric);line-height:1.55;direction:rtl}
+.lyric-row.ltr{direction:ltr}
+
+/* ═══ PLANNER SCREEN ═══ */
+.planner-wrap{display:flex;flex:1;overflow:hidden}
+.planner-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px}
+.planner-sidebar{width:220px;border-left:1px solid var(--bdr);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;background:var(--bg2);flex-shrink:0}
+.sb-title{font-size:9px;color:var(--chord);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:10px;text-align:right}
+.sb-item{padding:8px 10px;border-radius:8px;margin-bottom:4px;background:rgba(255,255,255,.03);border:1px solid var(--bdr2);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s}
+.sb-item:hover{background:rgba(255,255,255,.05);border-color:var(--bdr)}
+.sb-item.on{background:var(--chord-bg);border-color:var(--chord-bdr)}
+.sb-chk{font-size:11px;color:var(--chord);font-weight:700;width:14px;flex-shrink:0}
+.sb-nm{font-family:'Amiri',serif;font-size:12px;color:var(--lyric);direction:rtl;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.planner-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.planner-h{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.planner-cnt{font-size:11px;color:var(--muted);margin-top:2px}
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.3}
+.empty-text{font-size:13px;color:var(--muted2)}
+
+/* SETLIST ROW */
+.set-row{display:flex;gap:6px;align-items:flex-start;margin-bottom:8px}
+.set-mv{display:flex;flex-direction:column;gap:3px;padding-top:10px}
+.mv-btn{width:22px;height:22px;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:5px;color:var(--muted);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.mv-btn:hover:not(:disabled){background:rgba(255,255,255,.08);color:var(--lyric)}
+.mv-btn:disabled{opacity:.15;cursor:default}
+.set-card{flex:1;background:var(--card);border:1px solid var(--bdr);border-radius:var(--radius);padding:12px 14px;transition:border-color .15s}
+.set-card:hover{border-color:rgba(255,255,255,.12)}
+.set-top{display:flex;align-items:center;gap:10px}
+.set-num{width:24px;height:24px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--gold-bdr);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gold);font-weight:700;flex-shrink:0}
+.set-name{font-family:'Amiri',serif;font-size:16px;color:var(--lyric);direction:rtl;flex:1}
+.set-acts{display:flex;gap:4px;flex-shrink:0}
+.icon-btn{background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--muted);transition:all .15s}
+.icon-btn:hover{background:rgba(255,255,255,.08);color:var(--lyric)}
+.set-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;justify-content:flex-end}
+.set-notes{font-size:11px;color:var(--muted);font-style:italic;border-top:1px solid var(--bdr2);padding-top:7px;margin-top:8px;text-align:right;direction:rtl}
+.set-pedal-notes{font-size:10px;color:var(--purple);margin-top:4px;text-align:right;direction:ltr}
+
+/* ═══ MODAL ═══ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--gold-bdr);border-radius:var(--radius2);width:100%;max-width:560px;padding:20px;margin-bottom:40px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.modal-name{font-family:'Amiri',serif;font-size:18px;color:var(--lyric);direction:rtl;text-align:right;flex:1;font-weight:700}
+.close-btn{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:0;transition:color .15s}
+.close-btn:hover{color:var(--lyric)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.form-label{font-size:9px;color:var(--chord);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+.form-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:8px;padding:8px 12px;color:var(--lyric);font-size:13px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.form-input:focus{border-color:var(--chord-bdr)}
+.form-input option{background:var(--bg2)}
+.guitar-toggle{display:flex;gap:8px}
+.gt-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--bdr);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s;font-family:'DM Sans',sans-serif}
+.gt-btn.on{border-color:var(--gold-bdr);background:var(--gold-bg);color:var(--gold)}
+.effects-panel{background:var(--purple-bg);border:1px solid var(--purple-bdr);border-radius:var(--radius);padding:12px;margin-bottom:14px;transition:all .2s}
+.effects-panel.hidden{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{padding:4px 10px;border-radius:20px;border:1px solid var(--bdr);background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-weight:600;transition:all .15s;font-family:'DM Sans',sans-serif}
+.chip:hover{border-color:rgba(255,255,255,.15)}
+.chip.on{border-color:var(--purple-bdr);background:var(--purple-bg);color:var(--purple)}
+.eff-add-row{display:flex;gap:7px;margin-top:8px}
+.eff-add-row input{flex:1}
+.sections-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.sec-chip{padding:4px 10px;border-radius:7px;border:1px solid var(--bdr);background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-weight:600;transition:all .15s;font-family:'DM Sans',sans-serif}
+.sec-chip.on{border-color:var(--gold-bdr);background:var(--gold-bg);color:var(--gold)}
+
+/* DYNAMIC PATH TABLE */
+.dp-wrap{overflow-x:auto;margin-top:8px;padding-bottom:4px}
+.dp-table{border-collapse:separate;border-spacing:3px;width:100%}
+.dp-track{font-size:9px;color:var(--muted);padding-right:6px;text-align:left;font-weight:700;letter-spacing:.8px;white-space:nowrap}
+.dp-sec{text-align:center;font-size:8px;color:var(--chord);font-weight:700;padding-bottom:3px}
+.dp-cell{width:32px;height:26px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:7px;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;user-select:none;transition:all .1s}
+.dp-cell:hover{opacity:.85;transform:scale(1.05)}
+.dp-legend{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.dp-leg-item{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--muted)}
+.dp-leg-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn-cancel{padding:8px 18px;border-radius:8px;border:1px solid var(--bdr);background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif}
+.btn-save{padding:8px 22px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--gold),#d47a1a);color:#fff;cursor:pointer;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 2px 12px rgba(212,162,76,.25)}
+.btn-save:hover{box-shadow:0 4px 20px rgba(212,162,76,.4)}
+
+/* NUMBER SYSTEM */
+.num-sys{margin-top:8px;padding:10px;background:var(--card);border:1px solid var(--bdr);border-radius:8px}
+.num-sys-title{font-size:9px;color:var(--blue);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:6px}
+.num-sys-row{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--lyric);line-height:1.8}
+.num-sys-chord{color:var(--chord)}
+.num-sys-num{color:var(--gold)}
+
+/* ═══ SONGS SCREEN (individual files) ═══ */
+.files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:16px 18px;overflow-y:auto;flex:1}
+.file-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .15s}
+.file-card:hover{border-color:rgba(85,212,160,.2);transform:translateY(-1px)}
+.file-name{font-family:'Amiri',serif;font-size:16px;direction:rtl;text-align:right;font-weight:700;margin-bottom:4px}
+.file-key{font-size:11px;color:var(--chord)}
+.file-sections{font-size:10px;color:var(--muted);margin-top:6px}
+.file-dl{margin-top:10px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .planner-sidebar{width:180px;padding:8px}
+  .planner-wrap{flex-direction:column-reverse}
+  .planner-sidebar{width:100%;height:120px;border-left:none;border-top:1px solid var(--bdr);flex-direction:row;overflow-x:auto}
+  .sb-item{min-width:100px}
+  .form-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .topbar{padding:0 12px}
+  .topbar-title{font-size:13px}
+  .nav-btn{padding:5px 10px;font-size:11px}
+  .viewer-title{font-size:20px}
+  .lyric-row{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">🎸</div>
+      <div>
+        <div class="topbar-title">Worship Session Planner</div>
+        <div class="topbar-sub" id="session-label">No session loaded</div>
+      </div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn" onclick="switchScreen('import')" id="nav-import">Import</button>
+      <button class="nav-btn" onclick="switchScreen('library')" id="nav-lib">Library</button>
+      <button class="nav-btn" onclick="switchScreen('viewer')" id="nav-view" style="display:none">Song</button>
+      <button class="nav-btn" onclick="switchScreen('planner')" id="nav-plan">Planner</button>
+      <button class="nav-btn" onclick="switchScreen('files')" id="nav-files">Files</button>
+    </div>
+  </div>
+
+  <!-- IMPORT SCREEN -->
+  <div class="screen active" id="sc-import">
+    <div class="import-screen">
+      <div class="import-hero">
+        <div class="import-icon">🎵</div>
+        <div class="import-h">Import Songs</div>
+        <div class="import-p">Load your worship songs with chords into the planner.</div>
+        
+        <div class="import-box" style="border-color:var(--gold-bdr);border-style:solid">
+          <div class="import-label" style="color:var(--gold)">⚡ Quick Load — Embedded Session (26 Songs)</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Load the 26 songs already saved in this app.</p>
+          <button class="btn-primary" onclick="loadDemo()" style="background:linear-gradient(135deg,var(--gold),#d47a1a)">📂 Load 26 Songs Now</button>
+        </div>
+
+        <div class="import-or">— IMPORT NEW SONGS —</div>
+
+        <div class="import-box" style="border-color:var(--chord-bdr);border-style:solid">
+          <div class="import-label" style="color:var(--chord)">🔗 From Zamar "Print All" Link</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.6">
+            1. Open your Zamar shared setlist → Click <strong>"Print All"</strong> (or use the <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:11px">shareprintall</code> link)<br>
+            2. Select all text on the page: <strong>Ctrl+A</strong> then <strong>Ctrl+C</strong><br>
+            3. Paste below → Click <strong>Parse &amp; Import</strong>
+          </p>
+        </div>
+
+        <div class="import-box">
+          <div class="import-label">📋 Paste Song Data Here</div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:6px">Accepts: Zamar page text (Ctrl+A copy), JSON from console script, or session file content</p>
+          <textarea class="import-textarea" id="zamar-html" placeholder="Select all text from the Zamar page (Ctrl+A, Ctrl+C) and paste here..." style="height:160px"></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="doImport()">🔍 Parse &amp; Import</button>
+          </div>
+        </div>
+
+        <div class="import-box">
+          <div class="import-label">📄 Or Upload a File</div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:6px">Upload a worship planner HTML, session JSON, or text file</p>
+          <input type="file" id="file-upload" accept=".html,.htm,.json,.txt" onchange="handleFileUpload(event)" style="font-size:12px;color:var(--muted)">
+        </div>
+
+        <div class="import-status" id="import-status"></div>
+
+        <div class="import-help">
+          <h3>💡 How to get the "Print All" link</h3>
+          <ol>
+            <li>Open your Zamar shared setlist link</li>
+            <li>The URL should contain <code>shareprintall</code> — if not, change <code>shareuse</code> to <code>shareprintall</code> in the URL</li>
+            <li>This shows all songs with chords on one page</li>
+            <li>Press <strong>Ctrl+A</strong> (select all) then <strong>Ctrl+C</strong> (copy)</li>
+            <li>Paste here and click Parse &amp; Import</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIBRARY SCREEN -->
+  <div class="screen" id="sc-library">
+    <div class="lib-toolbar">
+      <div class="search-box">
+        <input type="text" id="lib-search" placeholder="Search songs..." oninput="renderLibrary()">
+      </div>
+      <button class="btn-sm green" onclick="exportAllSongs()">↓ Export All</button>
+      <div class="lib-count" id="lib-count"></div>
+    </div>
+    <div class="lib-scroll" id="lib-list"></div>
+  </div>
+
+  <!-- SONG VIEWER SCREEN -->
+  <div class="screen" id="sc-viewer">
+    <div class="viewer-header">
+      <div class="viewer-row">
+        <button class="back-btn" onclick="switchScreen('library')">‹</button>
+        <div class="viewer-meta">
+          <div class="viewer-title" id="v-title"></div>
+          <div class="viewer-sub" id="v-sub"></div>
+          <div class="viewer-tags" id="v-tags"></div>
+          <div id="v-numsys"></div>
+          <div class="viewer-actions">
+            <button class="btn-sm green" onclick="downloadSong(currentSongIdx)">↓ Download</button>
+            <button class="btn-sm gold" id="v-add" onclick="addToSetlist(currentSongIdx)">+ Planner</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="song-body" id="v-body"></div>
+  </div>
+
+  <!-- PLANNER SCREEN -->
+  <div class="screen" id="sc-planner">
+    <div class="planner-wrap">
+      <div class="planner-main">
+        <div class="planner-header">
+          <div>
+            <div class="planner-h">Session Setlist</div>
+            <div class="planner-cnt" id="p-cnt">0 songs</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-sm green" onclick="exportSetlist()">↓ Export Setlist</button>
+            <button class="btn-sm" onclick="exportSetlistJSON()">💾 Save Session</button>
+            <button class="btn-sm" onclick="document.getElementById('load-session-input').click()">📂 Load Session</button>
+            <input type="file" id="load-session-input" accept=".json,.html,.txt" onchange="loadSessionFile(event)" style="display:none">
+          </div>
+        </div>
+        <div id="sl-rows"></div>
+      </div>
+      <div class="planner-sidebar">
+        <div class="sb-title">Library</div>
+        <div id="sb-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILES SCREEN -->
+  <div class="screen" id="sc-files">
+    <div class="lib-toolbar">
+      <span style="font-size:13px;font-weight:700">Individual Song Files</span>
+      <button class="btn-sm green" onclick="downloadAllFiles()">↓ Download All Files</button>
+      <div class="lib-count" id="files-count"></div>
+    </div>
+    <div class="files-grid" id="files-grid"></div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-name" id="m-name"></div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div>
+        <div class="form-label">Key</div>
+        <select class="form-input" id="m-key"></select>
+      </div>
+      <div>
+        <div class="form-label">Capo</div>
+        <select class="form-input" id="m-capo">
+          <option value="0">No Capo</option>
+          <option value="1">Capo 1</option><option value="2">Capo 2</option>
+          <option value="3">Capo 3</option><option value="4">Capo 4</option>
+          <option value="5">Capo 5</option><option value="6">Capo 6</option>
+          <option value="7">Capo 7</option>
+        </select>
+      </div>
+      <div>
+        <div class="form-label">BPM</div>
+        <input class="form-input" type="number" id="m-bpm" placeholder="e.g. 76">
+      </div>
+      <div>
+        <div class="form-label">Count (Time Sig)</div>
+        <select class="form-input" id="m-count">
+          <option value="">—</option>
+          <option value="4/4">4/4</option><option value="3/4">3/4</option>
+          <option value="6/8">6/8</option><option value="2/4">2/4</option>
+        </select>
+      </div>
+      <div>
+        <div class="form-label">Guitar Type</div>
+        <div class="guitar-toggle">
+          <button class="gt-btn on" id="gt-ac" onclick="setGuitarType('acoustic')">🎸 Acoustic</button>
+          <button class="gt-btn" id="gt-el" onclick="setGuitarType('electric')">⚡ Electric</button>
+        </div>
+      </div>
+      <div>
+        <div class="form-label">Instruments</div>
+        <input class="form-input" id="m-instruments" placeholder="Drums, Bass, Piano, E1...">
+      </div>
+    </div>
+
+    <!-- Effects panel -->
+    <div class="effects-panel hidden" id="effs-panel">
+      <div class="form-label">Effects / Pedals</div>
+      <div class="chips" id="eff-chips"></div>
+      <div class="eff-add-row">
+        <input class="form-input" id="eff-custom" placeholder="Custom pedal…" onkeydown="if(event.key==='Enter')addEffect()">
+        <button class="btn-sm green" onclick="addEffect()">Add</button>
+      </div>
+      <div class="chips" id="eff-selected" style="margin-top:6px"></div>
+      <div style="margin-top:10px">
+        <div class="form-label">Pedal Notes (free text)</div>
+        <input class="form-input" id="m-pedal-notes" placeholder="e.g. Delay: dotted 8th, Reverb: hall…" style="margin-top:4px">
+      </div>
+    </div>
+
+    <!-- Sections -->
+    <div style="margin-bottom:14px">
+      <div class="form-label">Active Sections</div>
+      <div class="sections-row" id="m-sections"></div>
+    </div>
+
+    <!-- Dynamic Path -->
+    <div style="margin-bottom:14px">
+      <div class="form-label">Dynamic Path</div>
+      <div class="dp-wrap" id="m-dp"></div>
+    </div>
+
+    <!-- Notes -->
+    <div style="margin-bottom:16px">
+      <div class="form-label">Notes</div>
+      <textarea class="form-input" id="m-notes" rows="2" style="resize:none;margin-top:4px"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATA & STATE
+   ═══════════════════════════════════════════════════════════════ */
+let SONGS = [];
+let setlist = [];
+let currentSongIdx = 0;
+let editIdx = null;
+let modalEffects = [];
+
+const STORAGE_KEY = 'worship_planner_v2';
+const TRACKS = ['BGV', 'ELEC', 'KEYS', 'BASS', 'DRUMS'];
+const ALL_SECTIONS = ['Intro','V1','Pre','Ch1','V2','Pre2','Ch2','Brdg','Ch3','Tag','Outro'];
+const DYN_LEVELS = [null, 'whisper', 'low', 'mid', 'high', 'peak'];
+const DYN_COLORS = {null:'transparent', whisper:'#1a3a5c', low:'#1d6a9a', mid:'#c49430', high:'#d47a1a', peak:'#e84a1a'};
+const EFFECT_PRESETS = ['Overdrive','Distortion','Delay','Reverb','Chorus','Tremolo','Wah','Compressor','Phaser','Octave','Fuzz','Boost','Flanger','Looper'];
+const KEYS_LIST = ['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','Ab','A','A#','Bb','B','Am','Em','Dm','Gm','Bm','Cm','Fm','F#m','Bbm','Ebm'];
+
+// Nashville Number System mapping
+const NUM_MAP = {'C':1,'C#':1,'Db':2,'D':2,'D#':2,'Eb':3,'E':3,'F':4,'F#':4,'Gb':5,'G':5,'G#':5,'Ab':6,'A':6,'A#':6,'Bb':7,'B':7};
+const MAJOR_SCALE = {
+  'C':['C','D','E','F','G','A','B'],'G':['G','A','B','C','D','E','F#'],'D':['D','E','F#','G','A','B','C#'],
+  'A':['A','B','C#','D','E','F#','G#'],'E':['E','F#','G#','A','B','C#','D#'],'B':['B','C#','D#','E','F#','G#','A#'],
+  'F':['F','G','A','Bb','C','D','E'],'Bb':['Bb','C','D','Eb','F','G','A'],'Eb':['Eb','F','G','Ab','Bb','C','D'],
+  'Ab':['Ab','Bb','C','Db','Eb','F','G'],'Db':['Db','Eb','F','Gb','Ab','Bb','C'],'F#':['F#','G#','A#','B','C#','D#','E#'],
+  'Am':['A','B','C','D','E','F','G'],'Em':['E','F#','G','A','B','C','D'],'Dm':['D','E','F','G','A','Bb','C'],
+  'Gm':['G','A','Bb','C','D','Eb','F'],'Bm':['B','C#','D','E','F#','G','A'],'Cm':['C','D','Eb','F','G','Ab','Bb'],
+  'Fm':['F','G','Ab','Bb','C','Db','Eb'],'F#m':['F#','G#','A','B','C#','D','E'],'Bbm':['Bb','C','Db','Eb','F','Gb','Ab'],
+  'Ebm':['Eb','F','Gb','Ab','Bb','Cb','Db'],
+};
+
+function chordToNumber(chord, key) {
+  const scale = MAJOR_SCALE[key];
+  if (!scale) return chord;
+  const match = chord.match(/^([A-G][#b]?)(.*)/);
+  if (!match) return chord;
+  const root = match[1], suffix = match[2];
+  const idx = scale.findIndex(n => n === root || enharmonic(n) === root);
+  if (idx === -1) return chord;
+  const isMinorKey = key.includes('m') && !key.includes('aj');
+  const num = idx + 1;
+  let result = '' + num;
+  if (suffix.startsWith('m') && !suffix.startsWith('maj')) result += 'm';
+  else result += suffix;
+  return result;
+}
+
+function enharmonic(note) {
+  const map = {'C#':'Db','Db':'C#','D#':'Eb','Eb':'D#','F#':'Gb','Gb':'F#','G#':'Ab','Ab':'G#','A#':'Bb','Bb':'A#','E#':'F','B#':'C','Cb':'B','Fb':'E'};
+  return map[note] || note;
+}
+
+/* ═══ PERSISTENCE ═══ */
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({songs:SONGS,setlist})); } catch(e){} }
+function load() { try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(d && d.songs) { SONGS=d.songs; setlist=d.setlist||[]; return true; } } catch(e){} return false; }
+
+/* ═══ SMART PARSER ═══ */
+function parseImportData(input) {
+  const trimmed = input.trim();
+  
+  // === Strategy 1: Direct JSON array ===
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed) && parsed.length > 0 && (parsed[0].name || parsed[0].title)) {
+        return { songs: parsed.map(normalizeSong), method: 'JSON array' };
+      }
+    } catch(e) {
+      try {
+        const fixed = trimmed.replace(/,\s*\]/g, ']').replace(/,\s*\}/g, '}');
+        const parsed = JSON.parse(fixed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return { songs: parsed.map(normalizeSong), method: 'JSON array (fixed)' };
+        }
+      } catch(e2) {}
+    }
+  }
+  
+  // === Strategy 2: Session JSON ({songs:[], setlist:[]}) ===
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed.songs && Array.isArray(parsed.songs) && parsed.songs.length > 0) {
+        return { songs: parsed.songs.map(normalizeSong), setlist: parsed.setlist || [], method: 'Session file' };
+      }
+    } catch(e) {}
+  }
+  
+  // === Strategy 3: Extract JSON from HTML file ===
+  const arrayStart = input.indexOf('[{"name"');
+  if (arrayStart !== -1) {
+    let depth = 0, end = -1;
+    for (let i = arrayStart; i < input.length; i++) {
+      if (input[i] === '[') depth++;
+      else if (input[i] === ']') { depth--; if (depth === 0) { end = i + 1; break; } }
+    }
+    if (end > arrayStart) {
+      try {
+        const parsed = JSON.parse(input.substring(arrayStart, end));
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].name) {
+          return { songs: parsed.map(normalizeSong), method: 'JSON in file' };
+        }
+      } catch(e) {}
+    }
+  }
+  
+  // === Strategy 4: Zamar text format (from "Print All" page) ===
+  // Detect: has "# Song Title" patterns + section headers + chord lines
+  const hasHeadings = /^# .+/m.test(trimmed);
+  const hasSections = /^(Verse|Chorus|Bridge|Intro|Outro|Pre[- ]?Chorus|Tag|Interlude)\s*\d*/mi.test(trimmed);
+  const hasChords = /^[A-G][#b]?(?:m|maj|dim|aug|sus|add|7|9)?\s/m.test(trimmed);
+  const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
+  
+  if ((hasHeadings && hasSections) || (hasSections && hasChords) || (hasSections && hasArabic)) {
+    const songs = parseZamarText(trimmed);
+    if (songs && songs.length > 0) {
+      return { songs, method: 'Zamar text (' + songs.length + ' songs)' };
+    }
+  }
+  
+  return { error: 'parse_failed', message: 'Could not parse. Paste the full page text from the Zamar "Print All" link, or paste JSON from the console script.' };
+}
+
+function parseZamarText(text) {
+  const CHORD_RE = /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|7|9|11|13|6|2|4|b5|#5|m7|maj7|sus[24]|dim7|m7b5|aug7|6\/9|7b5|7#5|7b9|7#9)*(?:\/[A-G][#b]?)?$/;
+  const SECTION_RE = /^(Verse|Chorus|Bridge|Pre[- ]?Chorus|Outro|Intro|Tag|Interlude|Instrumental)\s*\d*$/i;
+  // Skip these lines
+  const SKIP = new Set(['Home','Features','Discover','About','Library','Sign in','Chords','Chord families','Faq','Terms of service','']);
+  
+  const lines = text.split('\n');
+  const songs = [];
+  let curSong = null, curSec = null, lastChord = '';
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    // Skip noise
+    if (SKIP.has(line) || /^\*|^\[|^!\[|^©/.test(line)) continue;
+    if (/^#{4,}/.test(line)) {
+      // Subtitle (####)
+      const sub = line.replace(/^#+\s*/, '').trim();
+      if (sub && curSong && !curSong.subtitle) curSong.subtitle = sub;
+      // Skip date lines like "Feb 28, 2026..."
+      continue;
+    }
+    
+    // New song: "# Title" (but not "## " or "### ")
+    if (/^# [^#]/.test(line)) {
+      const title = line.replace(/^# /, '').trim();
+      // Skip setlist header like "# 28 Feb"
+      if (/^\d+ \w+$/.test(title) || /^\d{4}/.test(title)) continue;
+      
+      // Save previous
+      if (curSec && curSec.lines.length && curSong) curSong.sections.push(curSec);
+      if (curSong && curSong.sections.length) songs.push(curSong);
+      
+      curSong = { name: title, subtitle: '', key: 'C', sections: [] };
+      curSec = null; lastChord = '';
+      continue;
+    }
+    
+    if (!line) continue;
+    
+    // Section header
+    if (SECTION_RE.test(line)) {
+      if (curSec && curSec.lines.length && curSong) curSong.sections.push(curSec);
+      curSec = { name: line, lines: [] };
+      lastChord = '';
+      continue;
+    }
+    
+    // Chord line (all words are valid chords)
+    const words = line.split(/\s+/);
+    if (words.length > 0 && words.length < 20 && words.every(w => CHORD_RE.test(w))) {
+      lastChord = line;
+      continue;
+    }
+    
+    // Lyric line
+    if (curSong && line.length > 0) {
+      if (!curSec) curSec = { name: 'Verse', lines: [] };
+      curSec.lines.push({ c: lastChord, l: line });
+      lastChord = '';
+    }
+  }
+  
+  // Save last
+  if (curSec && curSec.lines.length && curSong) curSong.sections.push(curSec);
+  if (curSong && curSong.sections.length) songs.push(curSong);
+  
+  // Detect keys from chord usage
+  songs.forEach(song => {
+    const counts = {};
+    song.sections.forEach(sec => {
+      sec.lines.forEach(l => {
+        if (l.c) {
+          const first = l.c.split(/\s+/)[0];
+          const m = first.match(/^([A-G][#b]?m?)/);
+          if (m) counts[m[1]] = (counts[m[1]] || 0) + 1;
+        }
+      });
+    });
+    if (Object.keys(counts).length) {
+      song.key = Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+    }
+  });
+  
+  return songs.length > 0 ? songs : null;
+}
+
+function normalizeSong(s) {
+  return {
+    name: s.name || s.title || 'Untitled',
+    subtitle: s.subtitle || s.artist || '',
+    key: s.key || 'C',
+    sections: (s.sections || []).map(sec => ({
+      name: sec.name || sec.title || 'Section',
+      lines: (sec.lines || []).map(l => ({
+        c: l.c || l.chords || l.chord || '',
+        l: l.l || l.lyrics || l.lyric || l.text || ''
+      }))
+    }))
+  };
+}
+
+function isArabic(text) {
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
+}
+
+/* ═══ IMPORT ACTIONS ═══ */
+function doImport() {
+  const input = document.getElementById('zamar-html').value.trim();
+  const status = document.getElementById('import-status');
+  
+  if (!input) {
+    status.className = 'import-status error';
+    status.textContent = 'Please paste JSON data or upload a file first.';
+    return;
+  }
+  
+  const result = parseImportData(input);
+  
+  if (result.error) {
+    status.className = 'import-status error';
+    status.innerHTML = '✕ ' + result.message;
+    return;
+  }
+  
+  SONGS = result.songs;
+  setlist = result.setlist || [];
+  save();
+  const secCount = SONGS.reduce((a, s) => a + s.sections.length, 0);
+  status.className = 'import-status success';
+  status.textContent = `✓ Imported ${SONGS.length} songs (${secCount} sections) via ${result.method}`;
+  document.getElementById('session-label').textContent = `${SONGS.length} songs loaded`;
+  setTimeout(() => switchScreen('library'), 800);
+}
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('import-status');
+  status.className = 'import-status';
+  status.textContent = 'Reading file...';
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const content = e.target.result;
+    const result = parseImportData(content);
+    
+    if (result.error) {
+      status.className = 'import-status error';
+      status.innerHTML = '✕ ' + result.message;
+      return;
+    }
+    
+    SONGS = result.songs;
+    setlist = result.setlist || [];
+    save();
+    const secCount = SONGS.reduce((a, s) => a + s.sections.length, 0);
+    status.className = 'import-status success';
+    status.textContent = `✓ Loaded ${SONGS.length} songs (${secCount} sections) from file!`;
+    document.getElementById('session-label').textContent = `${SONGS.length} songs loaded`;
+    setTimeout(() => switchScreen('library'), 800);
+  };
+  reader.onerror = function() {
+    status.className = 'import-status error';
+    status.textContent = '✕ Failed to read file.';
+  };
+  reader.readAsText(file);
+}
+
+function loadDemo() {
+  if (DEMO_SONGS.length > 0) {
+    SONGS = DEMO_SONGS;
+    setlist = [];
+    save();
+    document.getElementById('import-status').className = 'import-status success';
+    document.getElementById('import-status').textContent = `✓ Loaded ${SONGS.length} songs from current session!`;
+    document.getElementById('session-label').textContent = `${SONGS.length} songs · Current Session`;
+    setTimeout(() => switchScreen('library'), 500);
+  }
+}
+
+/* ═══ SCREENS ═══ */
+function switchScreen(name) {
+  ['import','library','viewer','planner','files'].forEach(s => {
+    document.getElementById('sc-' + (s === 'library' ? 'library' : s === 'viewer' ? 'viewer' : s === 'planner' ? 'planner' : s === 'files' ? 'files' : s)).classList.remove('active');
+    const nav = document.getElementById('nav-' + (s === 'library' ? 'lib' : s === 'viewer' ? 'view' : s === 'planner' ? 'plan' : s === 'files' ? 'files' : s));
+    if (nav) nav.classList.remove('active');
+  });
+  const screenId = 'sc-' + name;
+  document.getElementById(screenId).classList.add('active');
+  const navMap = {import:'import',library:'lib',viewer:'view',planner:'plan',files:'files'};
+  const navBtn = document.getElementById('nav-' + navMap[name]);
+  if (navBtn) navBtn.classList.add('active');
+  
+  if (name === 'library') renderLibrary();
+  if (name === 'planner') renderPlanner();
+  if (name === 'files') renderFiles();
+  if (name === 'viewer') document.getElementById('nav-view').style.display = '';
+}
+
+/* ═══ LIBRARY ═══ */
+function renderLibrary() {
+  const q = (document.getElementById('lib-search').value || '').toLowerCase();
+  const filtered = SONGS.map((s,i) => ({...s, _i:i})).filter(s => 
+    !q || s.name.toLowerCase().includes(q) || (s.subtitle||'').toLowerCase().includes(q)
+  );
+  document.getElementById('lib-count').textContent = `${filtered.length} of ${SONGS.length} songs`;
+  document.getElementById('lib-list').innerHTML = filtered.map(s => {
+    const arabic = isArabic(s.name);
+    const inS = inSetlist(s._i);
+    return `<div class="song-card${inS?' in-set':''}" onclick="viewSong(${s._i})">
+      <div class="song-num">${s._i+1}</div>
+      <div class="song-meta"${arabic?'':' style="text-align:left"'}>
+        <div class="song-name${arabic?'':' ltr'}">${s.name}</div>
+        ${s.subtitle?`<div class="song-sub">${s.subtitle}</div>`:''}
+        <div class="song-tags">
+          <span class="tag tg">Key ${s.key}</span>
+          ${inS?'<span class="tag tg">✓ In Set</span>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ SONG VIEWER ═══ */
+function viewSong(i) {
+  currentSongIdx = i;
+  const s = SONGS[i];
+  const entry = setlist.find(e => e.songIndex === i);
+  const arabic = isArabic(s.name);
+  
+  const titleEl = document.getElementById('v-title');
+  titleEl.textContent = s.name;
+  titleEl.className = 'viewer-title' + (arabic ? '' : ' ltr');
+  
+  const subEl = document.getElementById('v-sub');
+  subEl.textContent = s.subtitle || '';
+  subEl.style.display = s.subtitle ? 'block' : 'none';
+  
+  const displayKey = entry ? entry.key : s.key;
+  const capo = entry ? entry.capo : 0;
+  document.getElementById('v-tags').innerHTML = `
+    <span class="tag tg">Key ${displayKey}</span>
+    ${capo > 0 ? `<span class="tag tb">Capo ${capo}</span>` : ''}
+    ${entry ? `<span class="tag ${entry.guitarType==='electric'?'tp':'ty'}">${entry.guitarType==='electric'?'⚡':'🎸'} ${entry.guitarType}</span>` : ''}
+    ${entry && entry.bpm ? `<span class="tag tgr">♩ ${entry.bpm}</span>` : ''}
+  `;
+  
+  // Number system
+  const scale = MAJOR_SCALE[displayKey];
+  if (scale) {
+    const isMinor = displayKey.includes('m') && !displayKey.includes('aj');
+    // Major scale qualities: 1, 2m, 3m, 4, 5, 6m, 7dim
+    // Minor scale qualities: 1m, 2dim, 3, 4m, 5m, 6, 7
+    const majorQ = ['','m','m','','','m','dim'];
+    const minorQ = ['m','dim','','m','m','',''];
+    const qualities = isMinor ? minorQ : majorQ;
+    const nums = scale.map((n,i) => {
+      const q = qualities[i];
+      return `<span class="num-sys-chord">${n}${q}</span>=<span class="num-sys-num">${i+1}${q}</span>`;
+    });
+    document.getElementById('v-numsys').innerHTML = `<div class="num-sys"><div class="num-sys-title">Number System</div><div class="num-sys-row">${nums.join('  ')}</div></div>`;
+  } else {
+    document.getElementById('v-numsys').innerHTML = '';
+  }
+  
+  const addBtn = document.getElementById('v-add');
+  if (inSetlist(i)) { addBtn.textContent = '✓ In Setlist'; addBtn.className = 'btn-sm green'; }
+  else { addBtn.textContent = '+ Planner'; addBtn.className = 'btn-sm gold'; }
+  
+  document.getElementById('v-body').innerHTML = renderSongBody(s);
+  switchScreen('viewer');
+}
+
+function renderSongBody(s) {
+  return s.sections.map(sec => {
+    return `<div class="sec-block">
+      <div class="sec-label-wrap"><div class="sec-label">${sec.name}</div></div>
+      ${sec.lines.map(line => {
+        const lineArabic = line.l ? isArabic(line.l) : true;
+        const chordStr = line.c || '';
+        const chords = parseChordPositions(chordStr);
+        const totalLen = Math.max(chordStr.length, 1);
+        
+        let chordHtml = '';
+        if (chords.length > 0) {
+          // Chord string is LTR: position 0 = left side visually
+          // For RTL Arabic text, leftmost chord = last words, rightmost = first words
+          chordHtml = '<div class="chord-row">';
+          chords.forEach(c => {
+            const pct = (c.pos / totalLen * 100).toFixed(1);
+            chordHtml += `<span class="chord-abs" style="left:${pct}%">${c.name}</span>`;
+          });
+          chordHtml += '</div>';
+        }
+        
+        return `<div class="line-pair">
+          <div class="line-inner">
+            ${chordHtml}
+            <div class="lyric-row${lineArabic ? '' : ' ltr'}">${line.l || ''}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+function parseChordPositions(str) {
+  if (!str || !str.trim()) return [];
+  const chords = [];
+  let i = 0;
+  while (i < str.length) {
+    while (i < str.length && str[i] === ' ') i++;
+    if (i >= str.length) break;
+    let start = i;
+    while (i < str.length && str[i] !== ' ') i++;
+    chords.push({ name: str.substring(start, i), pos: start });
+  }
+  return chords;
+}
+
+/* ═══ PLANNER ═══ */
+function defaultEntry(i) {
+  return {
+    songIndex: i,
+    key: SONGS[i].key,
+    capo: 0,
+    guitarType: 'acoustic',
+    effects: [],
+    pedalNotes: '',
+    bpm: '',
+    count: '',
+    notes: '',
+    instruments: '',
+    activeSections: ['V1','Ch1','Brdg','Outro'],
+    dynamicPath: Object.fromEntries(TRACKS.map(t => [t, Object.fromEntries(ALL_SECTIONS.map(s => [s, null]))]))
+  };
+}
+
+function inSetlist(i) { return setlist.some(e => e.songIndex === i); }
+
+function addToSetlist(i) {
+  if (!inSetlist(i)) { setlist.push(defaultEntry(i)); save(); }
+  switchScreen('planner');
+}
+
+function renderPlanner() {
+  document.getElementById('p-cnt').textContent = setlist.length + ' songs';
+  
+  // Sidebar
+  document.getElementById('sb-list').innerHTML = SONGS.map((s,i) => `
+    <div class="sb-item${inSetlist(i)?' on':''}" onclick="toggleSetlist(${i})">
+      <div class="sb-chk">${inSetlist(i)?'✓':i+1}</div>
+      <div class="sb-nm">${s.name}</div>
+      <span class="tag tg" style="font-size:9px">${s.key}</span>
+    </div>`).join('');
+  
+  if (!setlist.length) {
+    document.getElementById('sl-rows').innerHTML = `<div class="empty-state"><div class="empty-icon">🎸</div><div class="empty-text">Tap songs in the sidebar to build your setlist</div></div>`;
+    return;
+  }
+  
+  document.getElementById('sl-rows').innerHTML = setlist.map((e, i) => {
+    const s = SONGS[e.songIndex];
+    return `<div class="set-row">
+      <div class="set-mv">
+        <button class="mv-btn" onclick="moveSet(${i},-1)"${i===0?' disabled':''}>▲</button>
+        <button class="mv-btn" onclick="moveSet(${i},1)"${i===setlist.length-1?' disabled':''}>▼</button>
+      </div>
+      <div class="set-card">
+        <div class="set-top">
+          <div class="set-num">${i+1}</div>
+          <div class="set-name">${s.name}</div>
+          <div class="set-acts">
+            <button class="icon-btn" onclick="viewSong(${e.songIndex})" title="View">👁</button>
+            <button class="icon-btn" onclick="openModal(${i})" title="Edit">✏️</button>
+            <button class="icon-btn" onclick="removeFromSet(${i})" title="Remove">✕</button>
+          </div>
+        </div>
+        <div class="set-tags">
+          <span class="tag ty">Key ${e.key||s.key}</span>
+          ${e.capo>0?`<span class="tag tb">Capo ${e.capo}</span>`:''}
+          <span class="tag ${e.guitarType==='electric'?'tp':'tg'}">${e.guitarType==='electric'?'⚡':'🎸'} ${e.guitarType}</span>
+          ${e.bpm?`<span class="tag tgr">♩ ${e.bpm}</span>`:''}
+          ${e.count?`<span class="tag tgr">${e.count}</span>`:''}
+          ${(e.effects||[]).map(x=>`<span class="tag tp">${x}</span>`).join('')}
+        </div>
+        ${e.notes?`<div class="set-notes">📝 ${e.notes}</div>`:''}
+        ${e.pedalNotes?`<div class="set-pedal-notes">🎛️ ${e.pedalNotes}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSetlist(i) {
+  if (inSetlist(i)) setlist = setlist.filter(e => e.songIndex !== i);
+  else setlist.push(defaultEntry(i));
+  save(); renderPlanner();
+}
+
+function removeFromSet(i) { setlist.splice(i, 1); save(); renderPlanner(); }
+
+function moveSet(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= setlist.length) return;
+  [setlist[i], setlist[j]] = [setlist[j], setlist[i]];
+  save(); renderPlanner();
+}
+
+/* ═══ MODAL ═══ */
+function openModal(i) {
+  editIdx = i;
+  const e = setlist[i], s = SONGS[e.songIndex];
+  document.getElementById('m-name').textContent = s.name;
+  document.getElementById('m-key').innerHTML = KEYS_LIST.map(k => `<option${k===e.key?' selected':''}>${k}</option>`).join('');
+  document.getElementById('m-capo').value = e.capo || 0;
+  document.getElementById('m-bpm').value = e.bpm || '';
+  document.getElementById('m-count').value = e.count || '';
+  document.getElementById('m-notes').value = e.notes || '';
+  document.getElementById('m-pedal-notes').value = e.pedalNotes || '';
+  document.getElementById('m-instruments').value = e.instruments || '';
+  
+  setGuitarType(e.guitarType || 'acoustic', false);
+  modalEffects = [...(e.effects || [])];
+  renderEffectChips();
+  
+  // Sections
+  document.getElementById('m-sections').innerHTML = ALL_SECTIONS.map(sec => 
+    `<button class="sec-chip${(e.activeSections||[]).includes(sec)?' on':''}" onclick="this.classList.toggle('on')">${sec}</button>`
+  ).join('');
+  
+  buildDynamicPath(e);
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); editIdx = null; }
+
+function setGuitarType(type, updatePanel = true) {
+  document.getElementById('gt-ac').className = 'gt-btn' + (type === 'acoustic' ? ' on' : '');
+  document.getElementById('gt-el').className = 'gt-btn' + (type === 'electric' ? ' on' : '');
+  document.getElementById('effs-panel').className = 'effects-panel' + (type === 'electric' ? '' : ' hidden');
+}
+
+function renderEffectChips() {
+  document.getElementById('eff-chips').innerHTML = EFFECT_PRESETS.map(e => 
+    `<button class="chip${modalEffects.includes(e)?' on':''}" onclick="toggleEffect('${e}')">${e}</button>`
+  ).join('');
+  document.getElementById('eff-selected').innerHTML = modalEffects.map(e => 
+    `<span class="tag tp" style="cursor:pointer" onclick="removeEffect('${e}')">${e} ×</span>`
+  ).join('');
+}
+
+function toggleEffect(e) { modalEffects.includes(e) ? modalEffects = modalEffects.filter(x=>x!==e) : modalEffects.push(e); renderEffectChips(); }
+function removeEffect(e) { modalEffects = modalEffects.filter(x=>x!==e); renderEffectChips(); }
+function addEffect() {
+  const v = document.getElementById('eff-custom').value.trim();
+  if (!v) return;
+  if (!modalEffects.includes(v)) modalEffects.push(v);
+  document.getElementById('eff-custom').value = '';
+  renderEffectChips();
+}
+
+function buildDynamicPath(entry) {
+  const as = entry.activeSections || ['V1','Ch1','Brdg','Outro'];
+  const p = entry.dynamicPath || {};
+  let h = `<table class="dp-table"><thead><tr><td style="width:52px"></td>`;
+  as.forEach(s => { h += `<td class="dp-sec">${s}</td>`; });
+  h += `</tr></thead><tbody>`;
+  TRACKS.forEach(tr => {
+    h += `<tr><td class="dp-track">${tr}</td>`;
+    as.forEach(sec => {
+      const v = (p[tr]||{})[sec] || null;
+      const bg = DYN_COLORS[v] || 'rgba(255,255,255,.04)';
+      const bd = v ? `${DYN_COLORS[v]}88` : 'rgba(255,255,255,.06)';
+      h += `<td style="padding:0"><div class="dp-cell" style="background:${bg};border:1px solid ${bd}" data-t="${tr}" data-s="${sec}" onclick="cycleDynamic(this)">${v ? v.slice(0,2).toUpperCase() : ''}</div></td>`;
+    });
+    h += `</tr>`;
+  });
+  h += `</tbody></table>`;
+  h += `<div class="dp-legend">${Object.entries(DYN_COLORS).filter(([k])=>k!=='null').map(([k,v])=>`<div class="dp-leg-item"><div class="dp-leg-dot" style="background:${v}"></div>${k}</div>`).join('')}</div>`;
+  document.getElementById('m-dp').innerHTML = h;
+}
+
+function cycleDynamic(cell) {
+  if (editIdx === null) return;
+  const e = setlist[editIdx];
+  if (!e.dynamicPath) e.dynamicPath = {};
+  if (!e.dynamicPath[cell.dataset.t]) e.dynamicPath[cell.dataset.t] = {};
+  const current = e.dynamicPath[cell.dataset.t][cell.dataset.s] || null;
+  const next = DYN_LEVELS[(DYN_LEVELS.indexOf(current) + 1) % DYN_LEVELS.length];
+  e.dynamicPath[cell.dataset.t][cell.dataset.s] = next;
+  const bg = DYN_COLORS[next] || 'rgba(255,255,255,.04)';
+  const bd = next ? `${DYN_COLORS[next]}88` : 'rgba(255,255,255,.06)';
+  cell.style.background = bg;
+  cell.style.border = `1px solid ${bd}`;
+  cell.textContent = next ? next.slice(0,2).toUpperCase() : '';
+}
+
+function saveModal() {
+  if (editIdx === null) return;
+  const e = setlist[editIdx];
+  e.key = document.getElementById('m-key').value;
+  e.capo = parseInt(document.getElementById('m-capo').value) || 0;
+  e.bpm = document.getElementById('m-bpm').value;
+  e.count = document.getElementById('m-count').value;
+  e.notes = document.getElementById('m-notes').value;
+  e.pedalNotes = document.getElementById('m-pedal-notes').value;
+  e.instruments = document.getElementById('m-instruments').value;
+  e.guitarType = document.getElementById('gt-ac').classList.contains('on') ? 'acoustic' : 'electric';
+  e.effects = [...modalEffects];
+  e.activeSections = [...document.querySelectorAll('#m-sections .sec-chip.on')].map(b => b.textContent);
+  save(); closeModal(); renderPlanner();
+}
+
+/* ═══ FILES SCREEN ═══ */
+function renderFiles() {
+  document.getElementById('files-count').textContent = `${SONGS.length} songs`;
+  document.getElementById('files-grid').innerHTML = SONGS.map((s, i) => {
+    const secNames = s.sections.map(sec => sec.name).join(' · ');
+    return `<div class="file-card" onclick="viewSong(${i})">
+      <div class="file-name">${s.name}</div>
+      <div class="file-key">Key: ${s.key} ${s.subtitle ? '· ' + s.subtitle : ''}</div>
+      <div class="file-sections">${secNames}</div>
+      <div class="file-dl"><button class="btn-sm green" onclick="event.stopPropagation();downloadSong(${i})">↓ Download .txt</button></div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ DOWNLOADS ═══ */
+function songToText(s, entry) {
+  const BOM = '\uFEFF'; // UTF-8 BOM for proper Arabic rendering
+  let o = BOM;
+  o += `${'═'.repeat(56)}\n`;
+  o += `${s.name}`;
+  if (s.subtitle) o += `  (${s.subtitle})`;
+  o += `\nKey: ${entry ? entry.key : s.key}`;
+  if (entry && entry.capo > 0) o += `  |  Capo ${entry.capo}`;
+  if (entry) {
+    o += `  |  ${entry.guitarType.toUpperCase()}`;
+    if (entry.bpm) o += `  |  ${entry.bpm} BPM`;
+    if (entry.count) o += `  |  ${entry.count}`;
+    if (entry.effects && entry.effects.length) o += `\nEffects: ${entry.effects.join(', ')}`;
+    if (entry.pedalNotes) o += `\nPedal Notes: ${entry.pedalNotes}`;
+    if (entry.notes) o += `\nNotes: ${entry.notes}`;
+  }
+  // Number system
+  const key = entry ? entry.key : s.key;
+  const scale = MAJOR_SCALE[key];
+  if (scale) {
+    o += `\nNumber System: ${scale.map((n,i) => `${n}=${i+1}`).join('  ')}`;
+  }
+  o += `\n${'═'.repeat(56)}\n\n`;
+  
+  s.sections.forEach(sec => {
+    o += `【 ${sec.name} 】\n`;
+    sec.lines.forEach(l => {
+      if (l.c) o += `  ${l.c}\n`;
+      if (l.l) o += `  ${l.l}\n`;
+    });
+    o += '\n';
+  });
+  
+  // Dynamic path if entry exists
+  if (entry && entry.dynamicPath) {
+    o += `\n${'─'.repeat(56)}\nDYNAMIC PATH\n${'─'.repeat(56)}\n`;
+    const as = entry.activeSections || [];
+    o += `${''.padEnd(8)}${as.map(s => s.padEnd(8)).join('')}\n`;
+    TRACKS.forEach(tr => {
+      o += `${tr.padEnd(8)}`;
+      as.forEach(sec => {
+        const v = (entry.dynamicPath[tr]||{})[sec] || '—';
+        o += `${(v === null ? '—' : v).padEnd(8)}`;
+      });
+      o += '\n';
+    });
+  }
+  
+  return o;
+}
+
+function downloadFile(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadSong(i) {
+  const s = SONGS[i];
+  const entry = setlist.find(e => e.songIndex === i);
+  downloadFile(`${s.name}.txt`, songToText(s, entry));
+}
+
+function exportAllSongs() {
+  SONGS.forEach((s, i) => {
+    setTimeout(() => downloadSong(i), i * 200);
+  });
+}
+
+function downloadAllFiles() { exportAllSongs(); }
+
+function exportSetlist() {
+  if (!setlist.length) return alert('No songs in setlist.');
+  let txt = '\uFEFF'; // BOM
+  txt += `${'#'.repeat(56)}\n# WORSHIP SESSION SETLIST\n# ${new Date().toLocaleDateString()}\n${'#'.repeat(56)}\n\n`;
+  
+  setlist.forEach((e, i) => {
+    const s = SONGS[e.songIndex];
+    txt += songToText(s, e);
+    txt += '\n\n';
+  });
+  
+  downloadFile('setlist.txt', txt);
+}
+
+function exportSetlistJSON() {
+  const data = { songs: SONGS, setlist, exportDate: new Date().toISOString() };
+  downloadFile('worship-session.json', JSON.stringify(data, null, 2));
+  showSaveIndicator('Session saved to file');
+}
+
+function loadSessionFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const result = parseImportData(e.target.result);
+    if (result.error) {
+      alert('Could not load: ' + result.message);
+      return;
+    }
+    SONGS = result.songs;
+    setlist = result.setlist || [];
+    save();
+    document.getElementById('session-label').textContent = `${SONGS.length} songs loaded`;
+    renderPlanner();
+    showSaveIndicator('Session loaded: ' + SONGS.length + ' songs');
+  };
+  reader.readAsText(file);
+  event.target.value = ''; // allow re-selecting same file
+}
+
+function showSaveIndicator(msg) {
+  let el = document.getElementById('save-indicator');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'save-indicator';
+    el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#55d4a0;color:#0d0d0f;padding:8px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:9999;transition:opacity .3s;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg || '✓ Saved';
+  el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 1500);
+}
+
+// Override save to show indicator
+const _origSave = save;
+// save already auto-saves to localStorage, just add visual feedback for manual saves
+
+// Register service worker for offline PWA support
+if ('serviceWorker' in navigator) {
+  const swCode = `self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));`;
+  const swBlob = new Blob([swCode], {type: 'application/javascript'});
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+/* ═══ INIT ═══ */
+// Check if we have saved data
+if (load() && SONGS.length > 0) {
+  document.getElementById('session-label').textContent = `${SONGS.length} songs loaded`;
+  switchScreen('library');
+}
+
+// DEMO DATA - your current session songs embedded
+const DEMO_SONGS = [{"name": "فوق الجميع نرفع اسمك", "subtitle": "يسوع اسمك عظيم", "key": "C", "sections": [{"name": "العدد 1", "lines": [{"c": "G  C", "l": "فوق الجميع نرفع اسمك"}, {"c": "C  C  G7", "l": "ربّاً قدير للأبد ملكك"}, {"c": "F  G  Am", "l": "دوماً أمين نثـق بك"}, {"c": "C  G7 G  D7", "l": "نعظّمك من مثـلك"}]}, {"name": "القرار", "lines": [{"c": "F  G  Am", "l": "يـسـوع اسمك عظيم"}, {"c": "F  G  Am", "l": "(يـسـوع اسمك عظيم)٢"}, {"c": "Em  Am", "l": "نسجدلك فاسمك عظيم"}, {"c": "C  G7  Dm", "l": "يسوع أنت ملكي"}]}, {"name": "العدد 2", "lines": [{"c": "G  C", "l": "فوق الجميع أرفع اسمك"}, {"c": "C  C  G7", "l": "للأبد أعلن مجدك"}, {"c": "F  G Am", "l": "أخضع لك يا رب"}, {"c": "C  G7 G  Dm7", "l": "وأهتف من كل القلب"}]}, {"name": "العدد 3", "lines": [{"c": "G  C", "l": "وعندما نعلن اسمك"}, {"c": "C  C  G7", "l": "تنحني كل الأرض لكَ"}, {"c": "F  G Am", "l": "تسجدُ كل الجبال"}, {"c": "C  G7 G  Dm7", "l": "وتهتف لك البحار"}]}]}, {"name": "باركي يا نفسي الرب", "subtitle": "", "key": "Am", "sections": [{"name": "القرار", "lines": [{"c": "Am", "l": "باركي يا نفسي الرب"}, {"c": "Dm", "l": "باركي يا نفسي الرب"}, {"c": "G", "l": "وكل ما في باطني"}, {"c": "E  C", "l": "ليبارك اسمه القدوس"}]}, {"name": "العدد 1", "lines": [{"c": "Dm  Am", "l": "الذي يغفر جميع ذنوبك"}, {"c": "E C  G", "l": "الذي يشفي كل امراضك"}]}, {"name": "العدد 2", "lines": [{"c": "Dm  Am", "l": "الذي يفدي من الحفرة حياتك"}, {"c": "Em C  G7  G", "l": "و يكللك بالرحمة و الرأفة"}]}, {"name": "العدد 3", "lines": [{"c": "Dm  Am", "l": "الذي يشبع بالخير عمرك"}, {"c": "E C  G", "l": "فيتجدد مثل النسر شبابك"}]}]}, {"name": "بتسبيح الرب ينطق فمي", "subtitle": "الرب عاضد كل الساقطين", "key": "Em", "sections": [{"name": "القرار", "lines": [{"c": "Em", "l": "(بتسبيح الرب ينطق فمي"}, {"c": "B7  Am7  C", "l": "كل نسمة تبارك اسمه القدوس"}, {"c": "B  Am", "l": "بتسبيح الرب ينطق فمي"}, {"c": "Em  B7  Am  C", "l": "كل نسمة تبارك اسمه القدوس)٢"}]}, {"name": "العدد 1", "lines": [{"c": "Am  E", "l": "(الرب عاضد كل الساقطين"}, {"c": "G  D", "l": "وهو يقوم كل المنحنين"}, {"c": "Am  C", "l": "أعين الكل إياك تترجى"}, {"c": "Em  B7", "l": "أنت تعطيهم طعامًا كل حين)٢"}]}, {"name": "العدد 2", "lines": [{"c": "Am  E7", "l": "(أبٌ حنانٌ حنانٌ ورحيم"}, {"c": "G  D", "l": "طويل الروح كثير الرحمة"}, {"c": "Am  C", "l": "الرب صالحٌ للكل"}, {"c": "Em  B7", "l": "رحمته على كل خائفيه)٢"}]}, {"name": "العدد 3", "lines": [{"c": "Am  E7", "l": "(يحمدك كل أعمالك"}, {"c": "G  D", "l": "ويباركك اتقياؤك"}, {"c": "Am  C", "l": "بمجد ملكك يتحدثون"}, {"c": "Em  B7", "l": "بجبروتك يتكلمون)٢"}]}, {"name": "العدد 4", "lines": [{"c": "Am  E7", "l": "(ربٌ قديرٌ ليس مثلك"}, {"c": "G  D", "l": "وأنت تصنع العجائب"}, {"c": "Am  C", "l": "لم ترَ عينٌ إلهاً غيرك"}, {"c": "Em  B7", "l": "أنت عظيمٌ عظيمٌ وحدك)٢"}]}]}, {"name": "مجداً مجداً مجداً للحمل", "subtitle": "", "key": "C", "sections": [{"name": "العدد", "lines": [{"c": "G Gsus4 Dm7 F G  C", "l": "مجداً مجداً مجداً للحمل"}, {"c": "C Csus4 G Dm7 G  C", "l": "مجداً مجداً مجداً للحمل"}, {"c": "Am7  Em  G Fmaj7", "l": "نحن نسبّحك ونشدو لاسمك"}, {"c": "C  A# C A# G  Dm7", "l": "يا من له كل المجد"}, {"c": "Am7  Em  G  Fmaj7", "l": "والآن لك نُهدي كل الحياة"}, {"c": "C  Csus4 G Dm7", "l": "فأنت رب المجد"}]}]}, {"name": "أهديك كل المجد", "subtitle": "انت عظيم ليس مثلك يا رب", "key": "C", "sections": [{"name": "العدد", "lines": [{"c": "Cmaj7  C", "l": "(أهديك كل المجد والكرامة"}, {"c": "G  F  Dm", "l": "أرفع يداي نحوك وأسبح اسمك)٢"}, {"c": "Am  E7  C", "l": "أنت عظيم ليس مثلك يا رب"}, {"c": "G7  F  Dm F", "l": "تصنع العجائب تصنع العجائب"}, {"c": "Am  E7  C", "l": "أنت عظيم ليس مثلك يا رب"}, {"c": "C  G7  F  Dm F", "l": "تستطيع كل شيء تستطيع كل شيء"}]}]}, {"name": "أشواق للبركة", "subtitle": "أؤمر بالبركة", "key": "Am", "sections": [{"name": "العدد 1", "lines": [{"c": "Am", "l": "أشواق للبركة جوانا"}, {"c": "Dm  A7", "l": "تشبعنا رضى وتفيض فينا"}, {"c": "Dm  E7  G", "l": "تغمرنا البركة وتملانا"}, {"c": "E7  C  G7", "l": "انهارها تفيض من حوالينا"}, {"c": "Am", "l": "وبروحك تثمر في حياتنا"}, {"c": "Am  E", "l": "وتبين ثمر الروح فينا"}, {"c": "E  B7  Dm  F", "l": "وبنعطش لحياة البركة"}, {"c": "Am", "l": "مية ضعف واكتر تدينا"}]}, {"name": "القرار", "lines": [{"c": "Am  E  Dm  F", "l": "(أؤمر بالبركة في أيامنا"}, {"c": "Am  E  Dm  F", "l": "ارجع بمراحمك وأحيينا"}, {"c": "E Dm  E", "l": "إشراقة وجهك نستنى"}, {"c": "Am  E7", "l": "ونتوب وتعالج أراضينا)٢"}]}, {"name": "العدد 2", "lines": [{"c": "Am", "l": "عايزينك تيجي بسلطانك"}, {"c": "Dm  A7", "l": "تأمر لحياتنا بحرية"}, {"c": "Dm E7  G", "l": "نثبت فى الحق يحررنا"}, {"c": "E7  C  G7", "l": "من كل خطية وعبودية"}, {"c": "Am", "l": "من كدب وباطل نقينا"}, {"c": "Am  E", "l": "وبروح الحق تنورنا"}, {"c": "E  B7  Dm  F", "l": "ارسل كلماتك واشفينا"}, {"c": "Am", "l": "اظهر في سلوكنا وغيرنا"}]}, {"name": "العدد 3", "lines": [{"c": "Am", "l": "عايزينك تملك فى حياتنا"}, {"c": "Dm  A7", "l": "وبقوة روحك عيش فينا"}, {"c": "Dm  E7  G", "l": "تسكن فى القلب وتملانا"}, {"c": "E7  C  G7", "l": "من غير ولا ركن يكون لينا"}, {"c": "Am", "l": "املك فى القلب وعلمنا"}, {"c": "Am  E", "l": "ندي لك راحتك فى كياتنا"}, {"c": "E  B7  Dm  F", "l": "نور أذهاننا وفهمنا"}, {"c": "Am", "l": "واتعامل مع بطء بإيماننا"}]}, {"name": "العدد 4", "lines": [{"c": "Am", "l": "نكرز بكلامك بجسارة"}, {"c": "Dm  A7", "l": "نزرع والمجد يكون لاسمك"}, {"c": "Dm  E7  G", "l": "وبقوة روحك بحرارة"}, {"c": "E7  C  G7", "l": "نحصد ونفوس تعرف شخصك"}, {"c": "Am", "l": "قوينا فنعمل أعمالك"}, {"c": "Am  E", "l": "تدينا كمان أعظم منها"}, {"c": "E  B7  Dm  F", "l": "وحياتنا توافق أفكارك"}, {"c": "Am", "l": "وإيماننا يزيد ونتممها"}]}]}, {"name": "يا رب ليك كل السجود", "subtitle": "", "key": "Am", "sections": [{"name": "القرار", "lines": [{"c": "Dm  A7  Am", "l": "يا رب ليك كل السجود"}, {"c": "G  F  E7 Am", "l": "و الحمد يا ربنا المعبود"}, {"c": "Dm  A7  Bdim C", "l": "يا رب ليك كل السجود"}, {"c": "Am  E7 Am", "l": "و الحمد يا ربنا المعبود"}]}, {"name": "العدد 1", "lines": [{"c": "Dm  A7  Am", "l": "دي نفوسنا تتعلَّق بشخصك وتلاقيك"}, {"c": "E7  B  Am", "l": "في كل يوم نور أو ظلام طول الطريق"}, {"c": "Dm  A7  G  Am", "l": "وبحب أب بتضمنا وترفعنا ليك"}, {"c": "Am  E7  Am", "l": "مين زيك إنت في حبه يا أوفى صديق"}]}, {"name": "العدد 2", "lines": [{"c": "Dm  A7  Am", "l": "يا يسوع بنورك تنسبي كل العيون"}, {"c": "E7  B  Am", "l": "نوَّر حياتنا بحب قلبك الحنون"}, {"c": "Dm  A7  G  Am", "l": "وعشان حياتك فينا كل شيء بيهون"}, {"c": "Am  E7  Am", "l": "هانمجدك وهانتبعك مهما يكون"}]}]}, {"name": "من إله مثلك", "subtitle": "", "key": "F", "sections": [{"name": "العدد", "lines": [{"c": "F  C7", "l": "من إلهٌ مثلك"}, {"c": "Dm  A7", "l": "غافر الإثم صافحٌ عن الذنب"}, {"c": "F  C7", "l": "إذ تسرّ بالرأفة"}, {"c": "Dm  A7", "l": "وإلى الأبد لا تحفظ الغضب"}, {"c": "Dm  Gm", "l": "تعود ترحمنا"}, {"c": "Dm  Gm", "l": "تدوس آثامنا"}, {"c": "Dm  A7  Bb", "l": "وتُطرح في أعماق البحر"}, {"c": "Dm  A7  Bb", "l": "جميع خطايانا"}, {"c": "G  F", "l": "لذلك أراقب الرب"}, {"c": "F  Bbm", "l": "أصبر لإله خلاصي"}, {"c": "F  Bb", "l": "لا تشمتي بي يا عدوتي"}, {"c": "C  G", "l": "إذا سقطتُ أقوم"}, {"c": "F  Bb", "l": "إذا جلستُ في الظلمة"}, {"c": "C", "l": "فالرب نوري الرب نوري"}, {"c": "F  Bb", "l": "إذا جلستُ في الظلمة"}, {"c": "Bb F  C", "l": "فالرب نوري الرب نوري"}]}]}, {"name": "الرب هو الله", "subtitle": "", "key": "G", "sections": [{"name": "القرار", "lines": [{"c": "C  G", "l": "(الرب هو الله هو صنعنا"}, {"c": "G  D7", "l": "ونحن شعبه وغنم مرعاه)٢"}]}, {"name": "العدد 1", "lines": [{"c": "Am  G", "l": "(لنعبد الرب بالفرح والحمد"}, {"c": "G  D7", "l": "ولنهتف له ولنرفع الأيدي)٢"}]}, {"name": "العدد 2", "lines": [{"c": "Am  G", "l": "(عنوا ورنموا بأعذب الألحان"}, {"c": "G  D7", "l": "بالأيدي صفقوا لسيد الأكوان)٢"}]}, {"name": "العدد 3", "lines": [{"c": "Am  G", "l": "(نقدم المجد لساكن السماء"}, {"c": "G  D7", "l": "ونذبح الحمد لمن في وسطنا)٢"}]}, {"name": "العدد 4", "lines": [{"c": "Am  G", "l": "(باسم إلهنا سنرفع الرايات"}, {"c": "G  D7", "l": "وبخلاصه ستعلو الترنيمات)٢"}]}]}, {"name": "إنت المالك الوحيد", "subtitle": "", "key": "Am", "sections": [{"name": "العدد 1", "lines": [{"c": "Am", "l": "(إنت المالك الوحيد"}, {"c": "G  F", "l": "إعلان ملكك لينا يزيد"}, {"c": "", "l": "وعلى حساب دم الصليب"}, {"c": "E7  F", "l": "على إبليس النصر أكيد)٢"}]}, {"name": "القرار", "lines": [{"c": "F  Am", "l": "(بالهتافات والتسبيحات"}, {"c": "Dm  A7", "l": "داخلين حروبنا منتصرين"}, {"c": "G", "l": "وبأغنيات رافعين رايات"}, {"c": "E7", "l": "رايات النصرة بيك غالبين)٢"}]}, {"name": "العدد 2", "lines": [{"c": "Am", "l": "(نرفع اسمك يا ابن الله"}, {"c": "G  F", "l": "دا بسلطانك لينا حياة"}, {"c": "", "l": "تحنى لاسمك كل جباه"}, {"c": "E7  F", "l": "تسبيحك من كل شفاه)٢"}]}, {"name": "العدد 3", "lines": [{"c": "Am", "l": "(ليك القوة والسلطان"}, {"c": "G  F", "l": "ليك بنذيع كل الألحان"}, {"c": "", "l": "وبروحك نرفع أنغام"}, {"c": "E7  F", "l": "اسمك يعلى في كل مكان)٢"}]}]}, {"name": "زيدوا المسيح تسبيح", "subtitle": "", "key": "G", "sections": [{"name": "القرار", "lines": [{"c": "C  Em  G", "l": "زيدوا المسيح تسبيح"}, {"c": "G  D", "l": "علّوا الإله بنغمكم"}, {"c": "C  Em", "l": "نادوا الأبطال أبطاله"}, {"c": "G  D", "l": "يمشوا بصليب قدامكم"}, {"c": "C  Em  G", "l": "زيدوا المسيح تسبيح"}, {"c": "G  D", "l": "علّوا الإله بنغمكم"}, {"c": "C  Em", "l": "نادوا الأبطال أبطاله"}, {"c": "Em  D", "l": "يمشوا بصليب قدامكم"}]}, {"name": "العدد 1", "lines": [{"c": "Em  B7  Em  Am", "l": "قولوا قام والموت مالهوش سلطان"}, {"c": "Em  B7  Em  Am", "l": "ومافيش إلا بدمّه الغفران"}, {"c": "Em  B7  Em  Am", "l": "قولوا قام والموت مالهوش سلطان"}, {"c": "D7  B7  Em  Am", "l": "ومافيش إلا بدمّه الغفران"}, {"c": "G  D7  G  C", "l": "ونور الإنجيل بيزيد"}]}, {"name": "العدد 2", "lines": [{"c": "Em  B7  Em  Am", "l": "قولوا غلب العتمة وسلطانها"}, {"c": "Em B7  Em Am", "l": "نوَّر أيامنا ولوِّنها"}, {"c": "Em  B7  Em  Am", "l": "قولوا غلب العتمة وسلطانها"}, {"c": "D7 B7  Em Am", "l": "نوَّر أيامنا ولوِّنها"}, {"c": "G  D7  G  C", "l": "ونور النهار بيزيد"}]}, {"name": "العدد 3", "lines": [{"c": "Em  B7  Em  Am", "l": "قولوا غالب غالب أعدائه"}, {"c": "Em  B7  Em  Am", "l": "وغالبين بشهادته وبدماؤه"}, {"c": "Em  B7  Em  Am", "l": "قولوا غالب غالب أعدائه"}, {"c": "D7  B7  Em  Am", "l": "وغالبين بشهادته وبدماؤه"}, {"c": "G  D7  G  C", "l": "وميراثنا معاه بيزيد"}]}, {"name": "العدد 4", "lines": [{"c": "Em  B7  Em  Am", "l": "عيشوا فرح السما أفراح أفراح"}, {"c": "Em  B7  Em  Am", "l": "يلبس إبليس لبس النوَّاح"}, {"c": "Em  B7  Em  Am", "l": "عيشوا فرح السما أفراح أفراح"}, {"c": "D7  B7  Em  Am", "l": "يلبس إبليس لبس النوَّاح"}, {"c": "G  D7  G  C", "l": "وهتافنا عليه بيزيد"}]}]}, {"name": "ياللي بجرحك شفيت كل النفوس", "subtitle": "", "key": "Am", "sections": [{"name": "القرار", "lines": [{"c": "Dm  Am", "l": "(يا اللي بجرحك شفيت كل النفوس.."}, {"c": "E7  C  G", "l": "يا اللي بصليبك اديتنا الخلاص"}, {"c": "Dm  Am", "l": "أنت بترعانا بحنان إيديك.."}, {"c": "E7  E", "l": "وفي السماء بتشفع في كل الناس)٢"}]}, {"name": "العدد 1", "lines": [{"c": "Dm7  Am", "l": "(فتح عينينا عشان نشوف بالإيمان.."}, {"c": "Am  E", "l": "البركات اللي لشعبك من زمان"}, {"c": "G  Dm7  F", "l": "نفرح ونحط حياتنا بين إيديك.."}, {"c": "Am  E", "l": "ما يضيعش العمر ويبقى كله ليك)٢"}]}, {"name": "العدد 2", "lines": [{"c": "Dm7  Am", "l": "(نمسك في وعدك لينا في كل يوم.."}, {"c": "Am  E", "l": "ونعيش ملح الأرض ونور لكل الكون"}, {"c": "G  Dm7  F", "l": "نشهد عن الإله اللي بدماه.."}, {"c": "Am  E", "l": "فدى نفوسنا ووهبنا الحياة)٢"}]}]}, {"name": "ليسَ من صعبٍ أو ضيق", "subtitle": "", "key": "G", "sections": [{"name": "العدد", "lines": [{"c": "C  Bm  G", "l": "ليسَ من صعبٍ أو ضيق لا يغلبُهُ"}, {"c": "G  D7  Am", "l": "ليس من عصفٍ شديد لا يُسكتُهُ"}, {"c": "C  Bm  Am", "l": "ليس من سؤلٍ بعيد لا يَملِكُه"}, {"c": "G  D7  Am", "l": "ليس من حزن ٍعميق لا يمسحُهُ"}, {"c": "Am  C  Bm  G", "l": "(إن كان حزننا قد حمل على الصليبِ"}, {"c": "G  D7", "l": "فإنه سوف يحملكَ)٢"}, {"c": "G  D7", "l": "سوف يحملكَ"}]}]}, {"name": "لما يصلّي شعبك", "subtitle": "", "key": "Am", "sections": [{"name": "العدد 1", "lines": [{"c": "Dm  Am", "l": "(لما يصلّي شعبك"}, {"c": "E  Bm7b5", "l": "يتزعزع المكان"}, {"c": "Dm  Am", "l": "يلمس مجد حضورك"}, {"c": "C  G", "l": "وقوّتك تبان)٢"}, {"c": "F  Em", "l": "تتزلزل سدود"}, {"c": "G  Dm", "l": "تتفك القيود"}, {"c": "F  Em", "l": "تغيّر الأحوال"}, {"c": "E  D#dim", "l": "ده مافيش عندك حدود"}]}, {"name": "القرار", "lines": [{"c": "G  Am", "l": "(إلهنا الرب قادر"}, {"c": "E7  Dm", "l": "ومافيش عنده عسير"}, {"c": "G  Am", "l": "الكل لصوته خاضع"}, {"c": "E  Dm7", "l": "ونوره يشوفه الضرير)٢"}]}, {"name": "العدد 2", "lines": [{"c": "Dm  Am", "l": "(لما قلوبنا تخضع"}, {"c": "E  Bm7b5", "l": "في حضرة القدوس"}, {"c": "Dm  Am", "l": "نتملي بكلامه"}, {"c": "C  G", "l": "تتحرر النفوس)٢"}, {"c": "F  Em", "l": "يغفر للضعيف"}, {"c": "G  Dm", "l": "ويطيّب الجريح"}, {"c": "F  Em", "l": "يبدّل الأحزان"}, {"c": "E  D#dim", "l": "لأغاني وتسابيح"}]}]}, {"name": "الرب نور لي", "subtitle": "", "key": "G", "sections": [{"name": "العدد", "lines": [{"c": "Em  G", "l": "الرب نورٌ لي.. هو صخرة خلاصي"}, {"c": "G  Am", "l": "ممن أخاف.. ممن أخاف"}, {"c": "Em  G", "l": "الرب نورٌ لي.. هو صخرة خلاصي"}, {"c": "G  D7  Am", "l": "ممن إذاً.. سأخاف"}, {"c": "G  C", "l": "أقدم ذبيحتي لك"}, {"c": "G  C", "l": "أشدو دوماً لاسمك"}, {"c": "G  C", "l": "فقد هزمت.. كل أعدائي"}, {"c": "D7  Am  C", "l": "فأنت يا رب.. إله خلاصي"}]}]}, {"name": "رنّمي للربّ يا كلّ الأرض", "subtitle": "", "key": "Dm", "sections": [{"name": "العدد", "lines": [{"c": "Dm", "l": "رنّمي للربّ يا كلّ الأرض"}, {"c": "F  C  Gm", "l": "قدموا للربّ مجد اسمه"}, {"c": "Dm", "l": "رنّمي للربّ يا كلّ الأرض"}, {"c": "A7  C  Gm", "l": "قدموا للربّ مجد اسمه"}, {"c": "F  C  Gm  D  Dm", "l": "هاتوا تقدمةً وادخلوا دياره"}, {"c": "Dm  A7  Gm  Bb", "l": "واسجدوا للربّ في زينةٍ مقدسة"}, {"c": "F  C  Gm  D  Dm", "l": "هاتوا تقدمةً وادخلوا دياره"}, {"c": "C  Dm  A7  Gm  Bb", "l": "واسجدوا للربّ في زينةٍ مقدسة"}]}]}, {"name": "أنشد نشيد الحرية", "subtitle": "حررني يسوع", "key": "Dm", "sections": [{"name": "العدد 1", "lines": [{"c": "Gm  Dm", "l": "أنشد نشيد الحرية"}, {"c": "F  C", "l": "والعتق من العبودية"}, {"c": "Dm A7  Gm  Bb", "l": "نلت السعادة الأبدية"}, {"c": "Dm  A7 Bb", "l": "حررني يسوع"}]}, {"name": "القرار", "lines": [{"c": "Gm Dm", "l": "( حررني يسوع"}, {"c": "F  C", "l": "حررني يسوع"}, {"c": "Dm  A7  Gm Bb", "l": "من عبودية إبليس"}, {"c": "Dm  A7 Bb", "l": "حررني يسوع )٢"}]}, {"name": "العدد 2", "lines": [{"c": "Gm  Dm", "l": "حملي ثقيل ريحني"}, {"c": "F  C", "l": "قلبي حزين فرحني"}, {"c": "Dm A7  Gm  Bb", "l": "وبروحه قد مسحني"}, {"c": "Dm  A7 Bb", "l": "حررني يسوع"}]}, {"name": "العدد 3", "lines": [{"c": "Gm  Dm", "l": "أعيش حياتي متهني"}, {"c": "F  C", "l": "مجيء حبيبي مستني"}, {"c": "Dm A7  Gm  Bb", "l": "نفسي تهلل وتغني"}, {"c": "Dm  A7 Bb", "l": "حررني يسوع"}]}, {"name": "العدد 4", "lines": [{"c": "Gm  Dm", "l": "ما في شيء يشغل بالي"}, {"c": "F  C", "l": "ربي مدبر أحوالي"}, {"c": "Dm A7  Gm  Bb", "l": "عزمي على السماء طوالي"}, {"c": "Dm  A7 Bb", "l": "حررني يسوع"}]}]}, {"name": "أنت صالح للكل", "subtitle": "الرب حنان ورحيم", "key": "Am", "sections": [{"name": "العدد", "lines": [{"c": "Dm  Am", "l": "الربُ حنانُ ورحيمْ"}, {"c": "E  Esus4  F", "l": "الربُ طويلُ الروحْ"}, {"c": "Dm  F", "l": "الربُ كثيرُ الرحمةِ"}, {"c": "Am  E7  Esus4", "l": "الربُ صالحُ للكلِ"}, {"c": "Dm  Am", "l": "(أنتَ صالحُ للكلِ"}, {"c": "E C  G", "l": "أنتَ صالحُ للكلِ"}, {"c": "Dm  Am", "l": "أنتَ صالحُ للكلِ"}, {"c": "Am  E7  E", "l": "ومراحمك على كل أعمالك)٢"}, {"c": "F  Am", "l": "(يحمدك يارب كل أعمالك"}, {"c": "E  G", "l": "ويباركك أتقيائك)٢"}, {"c": "F  Am", "l": "بمجدِ ملكك ينطقون"}, {"c": "E  G", "l": "بجبروتك يتكلمون"}, {"c": "Am  Am", "l": "(ملكك ملك كل الدهور"}, {"c": "Dm  F", "l": "وسلطانك في كل دور فدور"}, {"c": "E", "l": "دور فدور)٢"}]}]}, {"name": "أنت هو صخرة خلاصي", "subtitle": "إني أؤمن بك ربي", "key": "Cm", "sections": [{"name": "العدد", "lines": [{"c": "Cm  Bb  Cm", "l": "أنـت هو صخرة خلاصي"}, {"c": "Cm  Bb  Abmaj7", "l": "ونبع قوتي"}, {"c": "Cm  Bb", "l": "أنت رجائي وآمالي"}, {"c": "Cm  Bb  Abmaj7", "l": "إليك صرختي"}, {"c": "Cm  Gm7 Bb Ab", "l": "إني أؤمن بك ربي"}, {"c": "Cm  Bb  Ab", "l": "إذ أخلصتَ الحب لي"}, {"c": "Bb  Ab", "l": "كنت عوناً لي"}, {"c": "Cm  Bb6", "l": "عند حاجتي"}, {"c": "G7  Gsus4  Fm", "l": "أنت دوماً ملجأي"}]}]}, {"name": "الرب راعي وهو كفايتي", "subtitle": "", "key": "Fm", "sections": [{"name": "العدد", "lines": [{"c": "Bbm  Fm", "l": "الرب راعي وهو كفايتي"}, {"c": "Fm  Eb", "l": "في مراعٍ خضرٍ يربضني"}, {"c": "Bbm  Db", "l": "إلى مياه الراحة يوردني"}, {"c": "C7  Ab  Eb", "l": "يرد نفسي يرد نفسي"}, {"c": "Bbm  Fm", "l": "(خيرٌ ورحمةٌ يتبعانني"}, {"c": "C7  Ab  Eb", "l": "وبيت ربي أسكن )٢"}]}]}, {"name": "رحمتك أفضل من الحياة", "subtitle": "", "key": "F", "sections": [{"name": "العدد 1", "lines": [{"c": "Gm  F", "l": "رحمتك أفضل من الحياة"}, {"c": "F  C7", "l": "رحمتك أفضل من الحياة"}, {"c": "A#  F", "l": "شفتاي تسبّحانك"}, {"c": "F  C7  F", "l": "رحمتك أفضل من الحياة"}]}, {"name": "العدد 2", "lines": [{"c": "Gm  F", "l": "أرفع يداي باسمك"}, {"c": "F  C7", "l": "أرفع يداي باسمك"}, {"c": "A#  F", "l": "شفتاي تسبّحانك"}, {"c": "F  C7  F", "l": "رحمتك أفضل من الحياة"}]}]}, {"name": "يا ربُّ ما أحلى", "subtitle": "", "key": "Fm", "sections": [{"name": "العدد 1", "lines": [{"c": "Fm  Cm", "l": "يا ربُّ ما أحلى الحياةَ قربكَ"}, {"c": "Cm  G7  A#", "l": "فعشرتي بشخصكَ تلذُ لي"}, {"c": "A#  F7  G#", "l": "في القربِ منكَ راحتي سعادتي"}, {"c": "Fm  C7  D#", "l": "والليلُ يمضي والغيومُ تنجلي"}, {"c": "Cm  G7", "l": "والليلُ يمضي والغيومُ تنجلي"}]}, {"name": "القرار", "lines": [{"c": "G#", "l": "كم أنتَ حلوٌ"}, {"c": "Cm  G7", "l": "لحياتي يا يسوع"}, {"c": "C7", "l": "أبهجتَ قلبي"}, {"c": "Fm", "l": "ومسحتَ لي الدموع"}, {"c": "Eaug", "l": "من لي سواكَ"}, {"c": "G Gsus4 G#", "l": "في الحياةِ أرتجي"}, {"c": "A#", "l": "من معكَ أبغي"}, {"c": "G  D#  Fm", "l": "أو أريدُ في الربوع"}, {"c": "Cm", "l": "كم انتَ حلوٌ"}, {"c": "Cm  G7 Fm", "l": "حلوٌ حلوٌ يا يسوع"}]}, {"name": "العدد 2", "lines": [{"c": "Ddim  Cm", "l": "في الضيقِ كنتَ عوناً لي وناصراً"}, {"c": "Cm  G7  A#", "l": "في وهدةِ الآلام كنتَ قادراً"}, {"c": "A#  G#", "l": "سدَّدتَ كلَّ الاحتياجِ مالئاً"}, {"c": "Fm  C7  D#", "l": "وفاضَ منكَ نبعُ حبٍ هادراً"}, {"c": "Cm  G7", "l": "وفاضَ منكَ نبعُ حبٍ هادراً"}]}, {"name": "العدد 3", "lines": [{"c": "Ddim  Cm", "l": "عَرَّفتني حبَّ الإلهِ كم يكون"}, {"c": "Cm  G7  A#", "l": "اخجلتني إذ أنَّ حبّي لا يدوم"}, {"c": "A#  G#", "l": "فلتُعطني أحبُّكَ من داخلي"}, {"c": "Fm  C7  D#", "l": "من قدرتي بقوتي كما تروم"}, {"c": "Cm  G7", "l": "من قدرتي بقوتي كما تروم"}]}]}, {"name": "أقف بين الجموع", "subtitle": "", "key": "F", "sections": [{"name": "العدد 1", "lines": [{"c": "F", "l": "أقف بين الجموع وأرفع اسمك"}, {"c": "F  C7", "l": "أقف بين الجموع وأرفع اسمك"}, {"c": "F", "l": "كل من نال الفداء"}, {"c": "F C7 F Bb", "l": "فليشد لك هللويا"}]}, {"name": "القرار", "lines": [{"c": "Dm Am  F C", "l": "هللويا هللويا"}, {"c": "C7 F G/B C7 G", "l": "هللويا هللويا"}, {"c": "Bb  F", "l": "نهتف مستحق كل سبحنا"}, {"c": "F C7 Bbmaj7 F", "l": "هللويا"}]}, {"name": "العدد 2", "lines": [{"c": "F", "l": "أقف بين الجموع وأحمد اسمك"}, {"c": "F  C7", "l": "أقف بين الجموع وأحمد اسمك"}, {"c": "F", "l": "وليعل صوت نشيدي"}, {"c": "F C7 F Bb", "l": "بالسبح لك هللويا"}]}, {"name": "العدد 3", "lines": [{"c": "F", "l": "فلنقف يا شعب الرب نرفع التسبيح"}, {"c": "F  C7", "l": "فلنقف يا شعب الرب نرفع التسبيح"}, {"c": "F", "l": "ولنشدو مع الخليقة"}, {"c": "F C7 F  Bb", "l": "نهديه المديح هللويا"}]}]}, {"name": "الرب يخطو بالجلال", "subtitle": "", "key": "Am", "sections": [{"name": "العدد 1", "lines": [{"c": "G  Am G  Am", "l": "الرب يخطو بالجلال .. يقود موكب نصره"}, {"c": "G  Am", "l": "حقٌ وعدلٌ وتواضع .."}, {"c": "E  Esus4  Am", "l": "وجيشه من حوله"}]}, {"name": "القرار 1", "lines": [{"c": "F  Am", "l": "(نحمدك يا ربن من أجل"}, {"c": "G  Am  G  Am  E  G", "l": "رحمتك)٣ للأبد للأبد"}]}, {"name": "العدد 2", "lines": [{"c": "G  Am G  Am", "l": "الرب سحق العدو .. أشهر به ظافراً"}, {"c": "G  Am", "l": "أنهى شوكتك يا موت .."}, {"c": "E  Esus4  Am", "l": "إذ قام من بين الأموات"}]}, {"name": "العدد 3", "lines": [{"c": "G  Am  G  Am", "l": "من يشتكي على مختار الله والرب صار برنا"}, {"c": "Am  G  Am", "l": "قام يسوع من بين الأموات"}, {"c": "E  Esus4", "l": "يشفع فينا بالسماء"}]}, {"name": "القرار 2", "lines": [{"c": "E  G  F  Am", "l": "لاتشمتي يا عدوتي إن سقطت أقوم"}, {"c": "E  G  F  Am", "l": "لا تشمتي يا عدوتي في الظلمة الرب نور"}, {"c": "E  G  F  Am", "l": "لا تشمتي يا عدوتي فيسوع طهرني"}, {"c": "G  Am G Am", "l": "بدمه بدمه"}]}]}, {"name": "فوق الرياسات فوق السلاطين", "subtitle": "", "key": "Gm", "sections": [{"name": "العدد 1", "lines": [{"c": "Gm", "l": "فوق الرياسات"}, {"c": "F", "l": "فوق السلاطين"}, {"c": "Cm  G7", "l": "فوق الاسماء"}, {"c": "D7  Cm", "l": "عمانوئيل"}]}, {"name": "القرار", "lines": [{"c": "Dm7  D#", "l": "هللويا هللويا"}, {"c": "D7  Cm  G7", "l": "هللويا هللويا"}]}, {"name": "العدد 2", "lines": [{"c": "Gm", "l": "رئيس السلام"}, {"c": "F", "l": "رئيس الخلاص"}, {"c": "Cm  G7", "l": "رئيس الحياة"}, {"c": "D7  Cm", "l": "رئيس الإيمان"}]}, {"name": "العدد 3", "lines": [{"c": "Gm", "l": "مجد وإكرام"}, {"c": "F", "l": "عز وبهاء"}, {"c": "Cm  G7", "l": "قدرة وإجلال"}, {"c": "D7  Cm", "l": "لرب الارباب"}]}, {"name": "العدد 4", "lines": [{"c": "Gm", "l": "إله إبراهيم"}, {"c": "F", "l": "وإله إسحاق"}, {"c": "Cm  G7", "l": "إله يعقوب"}, {"c": "D7  Cm", "l": "وسطينا الآن"}]}]}, {"name": "دي إيديك محاوطاني", "subtitle": "", "key": "Dm", "sections": [{"name": "القرار", "lines": [{"c": "Dm", "l": "دي إيديك محاوطاني"}, {"c": "Cm G7  Gm", "l": "ف حضنك وضمّاني"}, {"c": "F", "l": "وعناية إلهيَّة"}, {"c": "Dm  Cm", "l": "هيَّ كلّ ضماني هيَّ"}, {"c": "Dm  Cm", "l": "هيَّ كل ضماني"}, {"c": "Dm", "l": "دي إيديك محاوطاني"}, {"c": "Cm G7  Gm", "l": "ف حضنك وضمّاني"}, {"c": "F", "l": "وعناية إلهيَّة"}, {"c": "Dm  Cm", "l": "هيَّ كلّ ضماني هيَّ"}, {"c": "F7  Cm", "l": "هيَّ كل ضماني"}]}, {"name": "العدد 1", "lines": [{"c": "Bb F7  Gm  Bb", "l": "دي حياتي تشهد لك"}, {"c": "Bb  F7  Gm", "l": "توصف غنى رعايتك"}, {"c": "F  Cm", "l": "بعصاك وعكَّازك"}, {"c": "Dm  Cm", "l": "تعلن ليَّ عنايتك"}, {"c": "Bb F7  Gm  Bb", "l": "دي حياتي تشهد لك"}, {"c": "Bb  F7  Gm", "l": "توصف غنى رعايتك"}, {"c": "F  Cm", "l": "بعصاك وعكَّازك"}, {"c": "Gm  Cm", "l": "تعلن ليَّ عنايتك"}]}, {"name": "العدد 2", "lines": [{"c": "Bb  F7  Gm  Bb", "l": "ومن قبلها فديتني"}, {"c": "Bb  F7  Gm", "l": "ومن موتي أحييتني"}, {"c": "F  Cm", "l": "وفِ وقت ما رفضتك"}, {"c": "Dm  Cm", "l": "جيت إنت حبيتني"}, {"c": "Bb  F7  Gm  Bb", "l": "ومن قبلها فديتني"}, {"c": "Bb  F7  Gm", "l": "ومن موتي أحييتني"}, {"c": "F  Cm", "l": "وفِ وقت ما رفضتك"}, {"c": "Gm  Cm", "l": "جيت إنت حبيتني"}]}, {"name": "العدد 3", "lines": [{"c": "Bb  F7  Gm  Bb", "l": "مديون أنا لحبَّك"}, {"c": "Bb  F7  Gm", "l": "راح أعيش حسب قلبك"}, {"c": "F  Cm", "l": "وأحكي بمعروفك"}, {"c": "Dm  Cm", "l": "وأشكر جزيل كرمك"}, {"c": "Bb  F7  Gm  Bb", "l": "مديون أنا لحبَّك"}, {"c": "Bb  F7  Gm", "l": "راح أعيش حسب قلبك"}, {"c": "F  Cm", "l": "وأحكي بمعروفك"}, {"c": "Gm  Cm", "l": "وأشكر جزيل كرمك"}]}]}];
+</script>
+</body>
+</html>
